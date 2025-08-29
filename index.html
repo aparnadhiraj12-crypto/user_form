@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JanMitra - Civic Issue Reporting System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        :root {
+            --primary-color: #1e40af;
+            --secondary-color: #3b82f6;
+            --accent-color: #ef4444;
+            --light-bg: #f8fafc;
+            --dark-bg: #1e293b;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: var(--light-bg);
+        }
+
+        /* Navigation Styles */
+        .navbar {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            background: transparent;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 1000;
+            transition: all 0.3s ease;
+        }
+
+        .navbar.scrolled {
+            background: rgba(30, 64, 175, 0.95);
+            backdrop-filter: blur(10px);
+            box-shadow: 0 2px 20px rgba(0, 0, 0, 0.1);
+            padding: 0.8rem 2rem;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: white;
+            text-decoration: none;
+        }
+
+        .nav-container {
+            display: flex;
+            align-items: center;
+            gap: 2rem;
+        }
+
+        .nav-links {
+            display: flex;
+            list-style: none;
+            gap: 2rem;
+        }
+
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            font-weight: 500;
+            padding: 0.5rem 1rem;
+            border-radius: 0.375rem;
+            transition: all 0.3s ease;
+        }
+
+        .nav-links a:hover {
+            background: rgba(255, 255, 255, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .nav-links a.active {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        /* Language Selector */
+        .language-selector {
+            position: relative;
+        }
+
+        .language-btn {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 0.5rem 1rem;
+            border-radius: 0.375rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: all 0.3s ease;
+        }
+
+        .language-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .language-dropdown {
+            position: absolute;
+            top: 100%;
+            right: 0;
+            background: white;
+            border-radius: 0.5rem;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+            min-width: 120px;
+            display: none;
+            z-index: 1001;
+        }
+
+        .language-dropdown.show {
+            display: block;
+        }
+
+        .language-option {
+            padding: 0.75rem 1rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+        .language-option:last-child {
+            border-bottom: none;
+        }
+
+        .language-option:hover {
+            background: #f1f5f9;
+        }
+
+        .language-option.active {
+            background: #e0f2fe;
+            color: var(--primary-color);
+        }
+
+        /* Welcome Section */
+        .welcome-section {
+            min-height: 100vh;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            text-align: center;
+            padding: 2rem;
+        }
+
+        .welcome-content {
+            max-width: 800px;
+        }
+
+        .welcome-content h1 {
+            font-size: 3.5rem;
+            margin-bottom: 1rem;
+            font-weight: bold;
+        }
+
+        .welcome-content p {
+            font-size: 1.2rem;
+            margin-bottom: 2rem;
+            opacity: 0.9;
+        }
+
+        .scroll-down {
+            margin-top: 2rem;
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% {
+                transform: translateY(0);
+            }
+            40% {
+                transform: translateY(-10px);
+            }
+            60% {
+                transform: translateY(-5px);
+            }
+        }
+
+        /* Complaint Section */
+        .complaint-section {
+            padding: 4rem 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .section-title {
+            text-align: center;
+            font-size: 2.5rem;
+            margin-bottom: 3rem;
+            color: var(--dark-bg);
+        }
+
+        .complaint-form {
+            background: white;
+            padding: 3rem;
+            border-radius: 1rem;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: var(--dark-bg);
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 1rem;
+            border: 2px solid #e2e8f0;
+            border-radius: 0.5rem;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .submit-btn {
+            background: var(--primary-color);
+            color: white;
+            padding: 1rem 2rem;
+            border: none;
+            border-radius: 0.5rem;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            transition: all 0.3s ease;
+        }
+
+        .submit-btn:hover {
+            background: var(--secondary-color);
+            transform: translateY(-2px);
+        }
+
+        /* Success Message */
+        .success-message {
+            display: none;
+            background: #10b981;
+            color: white;
+            padding: 1rem;
+            border-radius: 0.5rem;
+            margin-top: 1rem;
+            text-align: center;
+        }
+
+        /* Footer */
+        footer {
+            background: var(--dark-bg);
+            color: white;
+            text-align: center;
+            padding: 2rem;
+            margin-top: 4rem;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .welcome-content h1 {
+                font-size: 2.5rem;
+            }
+
+            .nav-container {
+                gap: 1rem;
+            }
+
+            .nav-links {
+                gap: 1rem;
+            }
+
+            .complaint-form {
+                padding: 2rem;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+
+            .language-selector {
+                margin-left: auto;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .navbar {
+                padding: 1rem;
+            }
+
+            .nav-links {
+                gap: 0.5rem;
+            }
+
+            .nav-links a {
+                padding: 0.25rem 0.5rem;
+                font-size: 0.9rem;
+            }
+
+            .language-btn {
+                padding: 0.25rem 0.5rem;
+                font-size: 0.9rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar" id="navbar">
+        <a href="#" class="logo">JanMitra</a>
+        <div class="nav-container">
+            <ul class="nav-links">
+                <li><a href="#welcome" class="active" data-i18n="nav.home">Home</a></li>
+                <li><a href="#complaint" data-i18n="nav.complaint">File Complaint</a></li>
+                <li><a href="#about" data-i18n="nav.about">About</a></li>
+                <li><a href="#contact" data-i18n="nav.contact">Contact</a></li>
+            </ul>
+            
+            <div class="language-selector">
+                <button class="language-btn" id="languageBtn">
+                    <span id="currentLanguage">English</span>
+                    <svg width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+                        <path d="M8 12.5l-6-6 1-1 5 5 5-5 1 1z"/>
+                    </svg>
+                </button>
+                <div class="language-dropdown" id="languageDropdown">
+                    <div class="language-option active" data-lang="en">English</div>
+                    <div class="language-option" data-lang="hi">हिंदी</div>
+                    <div class="language-option" data-lang="ml">മലയാളം</div>
+                    <div class="language-option" data-lang="kn">ಕನ್ನಡ</div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Welcome Section -->
+    <section id="welcome" class="welcome-section">
+        <div class="welcome-content">
+            <h1 data-i18n="welcome.title">Welcome to JanMitra</h1>
+            <p data-i18n="welcome.description">Your trusted platform for reporting civic issues and contributing to a better community. Together, we can make our city cleaner, safer, and more responsive to citizen needs.</p>
+            <div class="scroll-down">
+                <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M12 5v14M5 12l7 7 7-7"/>
+                </svg>
+            </div>
+        </div>
+    </section>
+
+    <!-- Complaint Section -->
+    <section id="complaint" class="complaint-section">
+        <h2 class="section-title" data-i18n="complaint.title">File Your Complaint</h2>
+        <form class="complaint-form" id="complaintForm">
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="firstName" data-i18n="form.firstName">First Name *</label>
+                    <input type="text" id="firstName" name="firstName" required data-i18n-placeholder="form.firstNamePlaceholder" placeholder="Enter your first name">
+                </div>
+                <div class="form-group">
+                    <label for="lastName" data-i18n="form.lastName">Last Name *</label>
+                    <input type="text" id="lastName" name="lastName" required data-i18n-placeholder="form.lastNamePlaceholder" placeholder="Enter your last name">
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="email" data-i18n="form.email">Email Address *</label>
+                    <input type="email" id="email" name="email" required data-i18n-placeholder="form.emailPlaceholder" placeholder="Enter your email address">
+                </div>
+                <div class="form-group">
+                    <label for="phone" data-i18n="form.phone">Phone Number *</label>
+                    <input type="tel" id="phone" name="phone" required data-i18n-placeholder="form.phonePlaceholder" placeholder="Enter your phone number">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="address" data-i18n="form.address">Full Address *</label>
+                <input type="text" id="address" name="address" required data-i18n-placeholder="form.addressPlaceholder" placeholder="Enter your complete address">
+            </div>
+
+            <div class="form-group">
+                <label for="complaintType" data-i18n="form.complaintType">Complaint Type *</label>
+                <select id="complaintType" name="complaintType" required>
+                    <option value="" data-i18n="form.selectComplaint">Select complaint type</option>
+                    <option value="Road Maintenance" data-i18n="complaint.road">Road Maintenance</option>
+                    <option value="Water Supply" data-i18n="complaint.water">Water Supply Issues</option>
+                    <option value="Garbage Collection" data-i18n="complaint.garbage">Garbage Collection</option>
+                    <option value="Street Lighting" data-i18n="complaint.lighting">Street Lighting</option>
+                    <option value="Drainage Issues" data-i18n="complaint.drainage">Drainage Issues</option>
+                    <option value="Public Safety" data-i18n="complaint.safety">Public Safety Concerns</option>
+                    <option value="Parks Maintenance" data-i18n="complaint.parks">Parks and Recreational Areas</option>
+                    <option value="Noise Pollution" data-i18n="complaint.noise">Noise Pollution</option>
+                    <option value="Air Pollution" data-i18n="complaint.air">Air Pollution</option>
+                    <option value="Other" data-i18n="complaint.other">Other Issues</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="description" data-i18n="form.description">Complaint Description *</label>
+                <textarea id="description" name="description" rows="5" required data-i18n-placeholder="form.descriptionPlaceholder" placeholder="Please describe your complaint in detail. Include location specifics and any relevant information that can help us address the issue effectively."></textarea>
+            </div>
+
+            <div class="form-group">
+                <label for="evidence" data-i18n="form.evidence">Upload Evidence (Optional)</label>
+                <input type="file" id="evidence" name="evidence" accept="image/*,video/*,.pdf">
+            </div>
+
+            <button type="submit" class="submit-btn" data-i18n="form.submit">Submit Complaint</button>
+            <div class="success-message" id="successMessage" data-i18n="form.success">
+                Thank you for your complaint! We've received your submission and will address it promptly.
+            </div>
+        </form>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <p data-i18n="footer.copyright">&copy; 2024 JanMitra - Civic Issue Reporting System. Making our community better, together.</p>
+    </footer>
+
+    <script>
+        // Translation data
+        const translations = {
+            en: {
+                "nav.home": "Home",
+                "nav.complaint": "File Complaint",
+                "nav.about": "About",
+                "nav.contact": "Contact",
+                "welcome.title": "Welcome to JanMitra",
+                "welcome.description": "Your trusted platform for reporting civic issues and contributing to a better community. Together, we can make our city cleaner, safer, and more responsive to citizen needs.",
+                "complaint.title": "File Your Complaint",
+                "form.firstName": "First Name *",
+                "form.firstNamePlaceholder": "Enter your first name",
+                "form.lastName": "Last Name *",
+                "form.lastNamePlaceholder": "Enter your last name",
+                "form.email": "Email Address *",
+                "form.emailPlaceholder": "Enter your email address",
+                "form.phone": "Phone Number *",
+                "form.phonePlaceholder": "Enter your phone number",
+                "form.address": "Full Address *",
+                "form.addressPlaceholder": "Enter your complete address",
+                "form.complaintType": "Complaint Type *",
+                "form.selectComplaint": "Select complaint type",
+                "form.description": "Complaint Description *",
+                "form.descriptionPlaceholder": "Please describe your complaint in detail. Include location specifics and any relevant information that can help us address the issue effectively.",
+                "form.evidence": "Upload Evidence (Optional)",
+                "form.submit": "Submit Complaint",
+                "form.success": "Thank you for your complaint! We've received your submission and will address it promptly.",
+                "footer.copyright": "© 2024 JanMitra - Civic Issue Reporting System. Making our community better, together.",
+                "complaint.road": "Road Maintenance",
+                "complaint.water": "Water Supply Issues",
+                "complaint.garbage": "Garbage Collection",
+                "complaint.lighting": "Street Lighting",
+                "complaint.drainage": "Drainage Issues",
+                "complaint.safety": "Public Safety Concerns",
+                "complaint.parks": "Parks and Recreational Areas",
+                "complaint.noise": "Noise Pollution",
+                "complaint.air": "Air Pollution",
+                "complaint.other": "Other Issues"
+            },
+            hi: {
+                "nav.home": "होम",
+                "nav.complaint": "शिकायत दर्ज करें",
+                "nav.about": "के बारे में",
+                "nav.contact": "संपर्क करें",
+                "welcome.title": "जनमित्र में आपका स्वागत है",
+                "welcome.description": "नागरिक मुद्दों की रिपोर्ट करने और बेहतर समुदाय बनाने के लिए आपका विश्वसनीय प्लेटफ़ॉर्म। साथ मिलकर, हम अपने शहर को साफ़-सुथरा, सुरक्षित और नागरिकों की ज़रूरतों के प्रति अधिक उत्तरदायी बना सकते हैं।",
+                "complaint.title": "अपनी शिकायत दर्ज करें",
+                "form.firstName": "पहला नाम *",
+                "form.firstNamePlaceholder": "अपना पहला नाम दर्ज करें",
+                "form.lastName": "अंतिम नाम *",
+                "form.lastNamePlaceholder": "अपना अंतिम नाम दर्ज करें",
+                "form.email": "ईमेल पता *",
+                "form.emailPlaceholder": "अपना ईमेल पता दर्ज करें",
+                "form.phone": "फोन नंबर *",
+                "form.phonePlaceholder": "अपना फोन नंबर दर्ज करें",
+                "form.address": "पूरा पता *",
+                "form.addressPlaceholder": "अपना पूरा पता दर्ज करें",
+                "form.complaintType": "शिकायत का प्रकार *",
+                "form.selectComplaint": "शिकायत का प्रकार चुनें",
+                "form.description": "शिकायत विवरण *",
+                "form.descriptionPlaceholder": "कृपया अपनी शिकायत का विस्तार से वर्णन करें। स्थान विशेषताएँ और कोई भी प्रासंगिक जानकारी शामिल करें जो हमें मुद्दे को प्रभावी ढंग से हल करने में मदद कर सके।",
+                "form.evidence": "सबूत अपलोड करें (वैकल्पिक)",
+                "form.submit": "शिकायत दर्ज करें",
+                "form.success": "आपकी शिकायत के लिए धन्यवाद! हमने आपका आवेदन प्राप्त कर लिया है और इसे शीघ्र संबोधित करेंगे।",
+                "footer.copyright": "© 2024 जनमित्र - नागरिक मुद्दा रिपोर्टिंग प्रणाली। साथ मिलकर, हमारे समुदाय को बेहतर बनाना।",
+                "complaint.road": "सड़क रखरखाव",
+                "complaint.water": "पानी की आपूर्ति के मुद्दे",
+                "complaint.garbage": "कूड़ा संग्रह",
+                "complaint.lighting": "स्ट्रीट लाइटिंग",
+                "complaint.drainage": "ड्रेनेज समस्याएं",
+                "complaint.safety": "सार्वजनिक सुरक्षा चिंताएं",
+                "complaint.parks": "पार्क और मनोरंजन क्षेत्र",
+                "complaint.noise": "ध्वनि प्रदूषण",
+                "complaint.air": "वायु प्रदूषण",
+                "complaint.other": "अन्य समस्याएं"
+            },
+            ml: {
+                "nav.home": "ഹോം",
+                "nav.complaint": "പരാതി നേരെ",
+                "nav.about": "കുറിച്ച്",
+                "nav.contact": "ബന്ധപ്പെടുക",
+                "welcome.title": "ജൻമിത്രയിലേക്ക് സ്വാഗതം",
+                "welcome.description": "നഗരസഭാ പ്രശ്നങ്ങൾ റിപ്പോർട്ട് ചെയ്യുന്നതിനും മികച്ച സമൂഹത്തിന് സംഭാവന ചെയ്യുന്നതിനുമുള്ള നിങ്ങളുടെ വിശ്വസനീയമായ പ്ലാറ്റ്ഫോം. ഒരുമിച്ച്, നമുക്ക് നമ്മുടെ നഗരം ശുദ്ധവും സുരക്ഷിതവും പൗരന്മാരുടെ ആവശ്യങ്ങൾക്ക് പ്രതികരിക്കുന്നതുമാക്കാം.",
+                "complaint.title": "നിങ്ങളുടെ പरാതി നൽകുക",
+                "form.firstName": "ആദ്യനാമം *",
+                "form.firstNamePlaceholder": "നിങ്ങളുടെ ആദ്യനാമം നൽകുക",
+                "form.lastName": "അവസാനനാമം *",
+                "form.lastNamePlaceholder": "നിങ്ങളുടെ അവസാനനാമം നൽകുക",
+                "form.email": "ഇമെയിൽ വിലാസം *",
+                "form.emailPlaceholder": "നിങ്ങളുടെ ഇമെയിൽ വിലാസം നൽകുക",
+                "form.phone": "ഫോൺ നമ്പർ *",
+                "form.phonePlaceholder": "നിങ്ങളുടെ ഫോൺ നമ്പർ നൽകുക",
+                "form.address": "മുഴുവൻ വിലാസവും *",
+                "form.addressPlaceholder": "നിങ്ങളുടെ മുഴുവൻ വിലാസവും നൽകുക",
+                "form.complaintType": "പരാതി തരം *",
+                "form.selectComplaint": "പരാതി തരം തിരഞ്ഞെടുക്കുക",
+                "form.description": "പരാതി വിവരണം *",
+                "form.descriptionPlaceholder": "ദയവായി നിങ്ങളുടെ പരാതി വിശദമായി വിവരിക്കുക. സ്ഥാനം വിശേഷണങ്ങളും പ്രശ്നം പരിഹരിക്കാൻ ഞങ്ങളെ സഹായിക്കാനുള്ള ഏതെങ്കിലും പ്രസക്തമായ വിവരങ്ങളും ഉൾപ്പെടുത്തുക.",
+                "form.evidence": "തെളിവ് അപ്ലോഡ് ചെയ്യുക (ഓപ്ഷണൽ)",
+                "form.submit": "പरാതി സമർപ്പിക്കുക",
+                "form.success": "നിങ്ങളുടെ പരാതിക്ക് നന്ദി! ഞങ്ങൾ നിങ്ങളുടെ അപേക്ഷ സ്വീകരിച്ചു, അത് വേഗത്തിൽ പരിഹരിക്കും.",
+                "footer.copyright": "© 2024 ജൻമിത്ര - നഗരസഭാ പ്രശ്ന റിപ്പോർട്ടിംഗ് സിസ്റ്റം. ഒരുമിച്ച്, നമ്മുടെ സമൂഹം മെച്ചപ്പെടുത്തുന്നു.",
+                "complaint.road": "റോഡ് പരിപാലനം",
+                "complaint.water": "ജലവിതരണ പ്രശ്നങ്ങൾ",
+                "complaint.garbage": "ക്ഷയം സംഭരണം",
+                "complaint.lighting": "തെരുവ് വിളക്കുകൾ",
+                "complaint.drainage": "ഡ്രെയിനേജ് പ്രശ്നങ്ങൾ",
+                "complaint.safety": "പൊതുസുരക്ഷാ ആശങ്കകൾ",
+                "complaint.parks": "പാർക്കുകളും വിനോദ മേഖലകളും",
+                "complaint.noise": "ശബ്ദ മലിനീകരണം",
+                "complaint.air": "വായു മലിനീകരണം",
+                "complaint.other": "മറ്റ് പ്രശ്നങ്ങൾ"
+            },
+            kn: {
+                "nav.home": "ಮುಖಪುಟ",
+                "nav.complaint": "ದೂರು ಸಲ್ಲಿಸಿ",
+                "nav.about": "ಬಗ್ಗೆ",
+                "nav.contact": "ಸಂಪರ್ಕಿಸಿ",
+                "welcome.title": "ಜನಮಿತ್ರಕ್ಕೆ ಸ್ವಾಗತ",
+                "welcome.description": "ನಾಗರಿಕ ಸಮಸ್ಯೆಗಳನ್ನು ವರದಿ ಮಾಡಲು ಮತ್ತು ಉತ್ತಮ ಸಮುದಾಯಕ್ಕೆ ಕೊಡುಗೆ ನೀಡಲು ನಿಮ್ಮ ನಂಬಲರ್ಹವಾದ ವೇದಿಕೆ. ಒಟ್ಟಿಗೆ, ನಾವು ನಮ್ಮ ನಗರವನ್ನು ಸ್ವಚ್ಛ, ಸುರಕ್ಷಿತ ಮತ್ತು ನಾಗರಿಕರ ಅಗತ್ಯಗಳಿಗೆ ಹೆಚ್ಚು ಪ್ರತಿಸ್ಪಂದಿಸುವಂತೆ ಮಾಡಬಹುದು.",
+                "complaint.title": "ನಿಮ್ಮ ದೂರನ್ನು ಸಲ್ಲಿಸಿ",
+                "form.firstName": "ಮೊದಲ ಹೆಸರು *",
+                "form.firstNamePlaceholder": "ನಿಮ್ಮ ಮೊದಲ ಹೆಸರನ್ನು ನಮೂದಿಸಿ",
+                "form.lastName": "ಕೊನೆಯ ಹೆಸರು *",
+                "form.lastNamePlaceholder": "ನಿಮ್ಮ ಕೊನೆಯ ಹೆಸರನ್ನು ನಮೂದಿಸಿ",
+                "form.email": "ಇಮೇಲ್ ವಿಳಾಸ *",
+                "form.emailPlaceholder": "ನಿಮ್ಮ ಇಮೇಲ್ ವಿಳಾಸವನ್ನು ನಮೂದಿಸಿ",
+                "form.phone": "ಫೋನ್ ನಂಬರ *",
+                "form.phonePlaceholder": "ನಿಮ್ಮ ಫೋನ್ ನಂಬರನ್ನು ನಮೂದಿಸಿ",
+                "form.address": "ಸಂಪೂರ್ಣ ವಿಳಾಸ *",
+                "form.addressPlaceholder": "ನಿಮ್ಮ ಸಂಪೂರ್ಣ ವಿಳಾಸವನ್ನು ನಮೂದಿಸಿ",
+                "form.complaintType": "ದೂರಿನ ಪ್ರಕಾರ *",
+                "form.selectComplaint": "ದೂರಿನ ಪ್ರಕಾರವನ್ನು ಆಯ್ಕೆಮಾಡಿ",
+                "form.description": "ದೂರು ವಿವರಣೆ *",
+                "form.descriptionPlaceholder": "ದಯವಿಟ್ಟು ನಿಮ್ಮ ದೂರನ್ನು ವಿವರವಾಗಿ ವಿವರಿಸಿ. ಸ್ಥಳ ವಿಶೇಷತೆಗಳು ಮತ್ತು ಸಮಸ್ಯೆಯನ್ನು ಪರಿಣಾಮಕಾರಿಯಾಗಿ ಪರಿಹರಿಸಲು ನಮಗೆ ಸಹಾಯ ಮಾಡುವ ಯಾವುದೇ ಪ್ರಸಕ್ತ ಮಾಹಿತಿಯನ್ನು ಸೇರಿಸಿ.",
+                "form.evidence": "ಸಾಕ್ಷ್ಯವನ್ನು ಅಪ್ಲೋಡ್ ಮಾಡಿ (ಐಚ್ಛಿಕ)",
+                "form.submit": "ದೂರು ಸಲ್ಲಿಸಿ",
+                "form.success": "ನಿಮ್ಮ ದೂರಿಗೆ ಧನ್ಯವಾದಗಳು! ನಿಮ್ಮ ಅರ್ಜಿಯನ್ನು ನಾವು ಸ್ವೀಕರಿಸಿದ್ದೇವೆ ಮತ್ತು ಅದನ್ನು ತ್ವರಿತವಾಗಿ ಪರಿಹರಿಸುತ್ತೇವೆ.",
+                "footer.copyright": "© 2024 ಜನಮಿತ್ರ - ನಾಗರಿಕ ಸಮಸ್ಯೆ ವರದಿ ಮಾಡುವ ವ್ಯವಸ್ಥೆ. ಒಟ್ಟಿಗೆ, ನಮ್ಮ ಸಮುದಾಯವನ್ನು ಉತ್ತಮಗೊಳಿಸುವುದು.",
+                "complaint.road": "ರಸ್ತೆ ನಿರ್ವಹಣೆ",
+                "complaint.water": "ನೀರು ಸರಬರಾಜು ಸಮಸ್ಯೆಗಳು",
+                "complaint.garbage": "ಕಸ ಸಂಗ್ರಹಣೆ",
+                "complaint.lighting": "ಬೀದಿ ಬೆಳಕು",
+                "complaint.drainage": "ಒಳಚರಂಡಿ ಸಮಸ್ಯೆಗಳು",
+                "complaint.safety": "ಸಾರ್ವಜನಿಕ ಸುರಕ್ಷತಾ ಕಾಳಜಿಗಳು",
+                "complaint.parks": "ಪಾರ್ಕ್ಗಳು ಮತ್ತು ವಿನೋದ ಪ್ರದೇಶಗಳು",
+                "complaint.noise": "ಶಬ್ದ ಮಾಲಿನ್ಯ",
+                "complaint.air": "ಗಾಳಿ ಮಾಲಿನ್ಯ",
+                "complaint.other": "ಇತರೆ ಸಮಸ್ಯೆಗಳು"
+            }
+        };
+
+        // Current language
+        let currentLanguage = localStorage.getItem('language') || 'en';
+
+        // Function to translate the page
+        function translatePage(lang) {
+            // Update all elements with data-i18n attribute
+            document.querySelectorAll('[data-i18n]').forEach(element => {
+                const key = element.getAttribute('data-i18n');
+                if (translations[lang][key]) {
+                    element.textContent = translations[lang][key];
+                }
+            });
+
+            // Update all placeholder texts
+            document.querySelectorAll('[data-i18n-placeholder]').forEach(element => {
+                const key = element.getAttribute('data-i18n-placeholder');
+                if (translations[lang][key]) {
+                    element.setAttribute('placeholder', translations[lang][key]);
+                }
+            });
+
+            // Update option texts in select dropdown
+            document.querySelectorAll('option[data-i18n]').forEach(option => {
+                const key = option.getAttribute('data-i18n');
+                if (translations[lang][key]) {
+                    option.textContent = translations[lang][key];
+                }
+            });
+
+            // Update current language display
+            document.getElementById('currentLanguage').textContent = 
+                lang === 'en' ? 'English' : 
+                lang === 'hi' ? 'हिंदी' : 
+                lang === 'ml' ? 'മലയാളം' : 'ಕನ್ನಡ';
+
+            // Update active language option
+            document.querySelectorAll('.language-option').forEach(option => {
+                if (option.getAttribute('data-lang') === lang) {
+                    option.classList.add('active');
+                } else {
+                    option.classList.remove('active');
+                }
+            });
+
+            // Update HTML lang attribute
+            document.documentElement.lang = lang;
+
+            // Save language preference
+            localStorage.setItem('language', lang);
+            currentLanguage = lang;
+        }
+
+        // Language dropdown functionality
+        const languageBtn = document.getElementById('languageBtn');
+        const languageDropdown = document.getElementById('languageDropdown');
+        const languageOptions = document.querySelectorAll('.language-option');
+
+        // Toggle dropdown
+        languageBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            languageDropdown.classList.toggle('show');
+        });
+
+        // Close dropdown when clicking outside
+        document.addEventListener('click', (e) => {
+            if (!languageBtn.contains(e.target) && !languageDropdown.contains(e.target)) {
+                languageDropdown.classList.remove('show');
+            }
+        });
+
+        // Handle language selection
+        languageOptions.forEach(option => {
+            option.addEventListener('click', () => {
+                const lang = option.getAttribute('data-lang');
+                translatePage(lang);
+                languageDropdown.classList.remove('show');
+            });
+        });
+
+        // Navigation scroll effect
+        window.addEventListener('scroll', function() {
+            const navbar = document.getElementById('navbar');
+            if (window.scrollY > 100) {
+                navbar.classList.add('scrolled');
+            } else {
+                navbar.classList.remove('scrolled');
+            }
+        });
+
+        // Smooth scrolling for navigation links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+
+        // Active navigation link highlighting
+        window.addEventListener('scroll', function() {
+            const sections = document.querySelectorAll('section');
+            const navLinks = document.querySelectorAll('.nav-links a');
+            
+            let current = '';
+            sections.forEach(section => {
+                const sectionTop = section.offsetTop;
+                const sectionHeight = section.clientHeight;
+                if (window.scrollY >= sectionTop - 100) {
+                    current = section.getAttribute('id');
+                }
+            });
+
+            navLinks.forEach(link => {
+                link.classList.remove('active');
+                if (link.getAttribute('href').substring(1) === current) {
+                    link.classList.add('active');
+                }
+            });
+        });
+
+        // Form submission handling
+        document.getElementById('complaintForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            // Simulate form submission
+            const successMessage = document.getElementById('successMessage');
+            successMessage.style.display = 'block';
+            
+            // Reset form after 3 seconds
+            setTimeout(() => {
+                this.reset();
+                successMessage.style.display = 'none';
+            }, 3000);
+        });
+
+        // Hover effects for navigation items
+        const navItems = document.querySelectorAll('.nav-links a');
+        navItems.forEach(item => {
+            item.addEventListener('mouseenter', function() {
+                this.style.transform = 'translateY(-2px)';
+                this.style.boxShadow = '0 4px 12px rgba(0, 0, 0, 0.15)';
+            });
+            
+            item.addEventListener('mouseleave', function() {
+                this.style.transform = 'translateY(0)';
+                this.style.boxShadow = 'none';
+            });
+        });
+
+        // Initialize page with saved language
+        document.addEventListener('DOMContentLoaded', function() {
+            translatePage(currentLanguage);
+        });
+    </script>
+</body>
+</html>
+
+
