@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Thank You - JanMitra</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e40af, #3b82f6);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+        }
+
+        .thank-you-container {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            padding: 3rem;
+            text-align: center;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            max-width: 500px;
+            width: 90%;
+        }
+
+        .success-icon {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            animation: bounce 1s infinite alternate;
+        }
+
+        @keyframes bounce {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(-10px); }
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            font-weight: bold;
+        }
+
+        .report-id {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 1rem 2rem;
+            border-radius: 50px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            margin: 2rem 0;
+            display: inline-block;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .message {
+            font-size: 1.2rem;
+            line-height: 1.6;
+            margin-bottom: 2rem;
+            opacity: 0.9;
+        }
+
+        .home-btn {
+            background: white;
+            color: #1e40af;
+            padding: 1rem 2rem;
+            border: none;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .home-btn:hover {
+            background: #f8fafc;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+        }
+
+        .footer {
+            margin-top: 2rem;
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+
+        @media (max-width: 768px) {
+            .thank-you-container {
+                padding: 2rem;
+            }
+
+            h1 {
+                font-size: 2rem;
+            }
+
+            .success-icon {
+                font-size: 3rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="thank-you-container">
+        <div class="success-icon">✅</div>
+        <h1>Complaint Reported</h1>
+        
+        <div class="report-id" id="reportId">
+            Loading Report ID...
+        </div>
+        
+        <p class="message">
+            Thank you for taking the time to report this issue. Your contribution helps make our community a better place for everyone.
+        </p>
+        
+        <p class="message" style="font-weight: bold; font-size: 1.3rem;">
+            You are a warrior of our country! 🛡️
+        </p>
+        
+        <a href="janmitra.html" class="home-btn">Report Another Issue</a>
+        
+        <p class="footer">
+            Your report ID has been logged in our system. You can use this ID to track the status of your complaint.
+        </p>
+    </div>
+
+    <script>
+        // Generate a random report ID
+        function generateReportId() {
+            const timestamp = Date.now().toString(36);
+            const random = Math.random().toString(36).substr(2, 5);
+            return `JM-${timestamp}-${random}`.toUpperCase();
+        }
+
+        // Get report ID from URL parameters or generate new one
+        function getReportId() {
+            const urlParams = new URLSearchParams(window.location.search);
+            let reportId = urlParams.get('id');
+            
+            if (!reportId) {
+                reportId = generateReportId();
+                // Update URL with the generated ID
+                const newUrl = new URL(window.location);
+                newUrl.searchParams.set('id', reportId);
+                window.history.replaceState({}, '', newUrl);
+            }
+            
+            return reportId;
+        }
+
+        // Display the report ID
+        document.addEventListener('DOMContentLoaded', function() {
+            const reportIdElement = document.getElementById('reportId');
+            const reportId = getReportId();
+            reportIdElement.textContent = `Report ID: ${reportId}`;
+            
+            // Store the report ID in localStorage for tracking
+            localStorage.setItem('lastReportId', reportId);
+        });
+    </script>
+</body>
+</html>
